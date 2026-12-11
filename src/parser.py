@@ -12,7 +12,16 @@ from pathlib import Path
 
 
 def _strip_inline_comment(value):
-    return value.split("#", 1)[0].strip()
+    in_quote = None
+    for i, char in enumerate(value):
+        if char in ("'", '"'):
+            if in_quote is None:
+                in_quote = char
+            elif in_quote == char:
+                in_quote = None
+        elif char == '#' and in_quote is None:
+            return value[:i].strip()
+    return value.strip()
 
 
 def _unquote(value):
